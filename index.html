@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Administrativo IPTV</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #212121;
+            color: white;
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #FF5722;
+            color: white;
+            padding: 20px;
+            position: relative;
+        }
+
+        h1 {
+            margin: 0;
+            text-align: center;
+            flex-grow: 1;
+        }
+
+        .container {
+            padding: 20px;
+            margin: 0 auto;
+            width: 80%;
+            max-width: 900px;
+            background-color: black;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        .navbar {
+            background-color: #333;
+            padding: 15px;
+            color: white;
+            text-align: center;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .navbar a {
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 4px;
+            background-color: #555;
+        }
+
+        .navbar a:hover {
+            background-color: #FF5722;
+        }
+
+        .admin-panel {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0;
+        }
+
+        .admin-panel button {
+            padding: 10px 20px;
+            background-color: #FF5722;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .admin-panel button:hover {
+            background-color: #FF7043;
+            transition: background-color 0.3s ease;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        table th, table td {
+            padding: 10px;
+            text-align: center;
+            border: 1px solid #ddd;
+        }
+
+        table th {
+            background-color: #FF5722;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #333;
+        }
+
+        tr:nth-child(odd) {
+            background-color: #444;
+        }
+
+        .delete-btn, .edit-btn, .filter-btn {
+            color: white;
+            cursor: pointer;
+            background-color: #FF5722;
+            padding: 5px 10px;
+            margin: 0 5px;
+            border: none;
+            border-radius: 4px;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 14px;
+            margin-top: 20px;
+        }
+
+        #grafico, #clientes {
+            display: none;
+        }
+
+        #formulario-editar {
+            margin-top: 20px;
+        }
+
+        /* Acessibilidade */
+        .aria-label {
+            display: none;
+        }
+
+        /* Responsividade */
+        @media screen and (max-width: 768px) {
+            .navbar a {
+                padding: 10px;
+                margin: 5px;
+            }
+            table th, table td {
+                padding: 5px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Painel Administrativo IPTV</h1>
+</header>
+
+<!-- Barra de Navegação -->
+<div class="navbar">
+    <a href="#" onclick="mostrarClientes()">Ver Clientes</a>
+    <a href="#" onclick="exibirGrafico()">Ver Gráfico</a>
+</div>
+
+<!-- Painel Administrativo -->
+<div class="container">
+    <!-- Tabela de Clientes e Formulário -->
+    <div id="clientes">
+        <h2>Lista de Clientes</h2>
+
+        <!-- Filtro de Clientes -->
+        <div>
+            <h3>Filtrar Clientes</h3>
+            <select id="status-filtro">
+                <option value="">Selecione Status</option>
+                <option value="Pendente">Pendente</option>
+                <option value="Pago">Pago</option>
+                <option value="Atrasado">Atrasado</option>
+            </select>
+            <button class="filter-btn" onclick="filtrarClientes()">Filtrar</button>
+        </div>
+
+        <!-- Formulário para Adicionar Clientes -->
+        <div>
+            <h3>Adicionar Novo Cliente</h3>
+            <input type="text" id="cliente" placeholder="Nome do Cliente" required>
+            <input type="number" id="valor" placeholder="Valor Total (R$)" required>
+            <input type="text" id="whatsapp" placeholder="Número do WhatsApp" required oninput="formatarWhatsapp()">
+            <input type="date" id="data" required>
+            <select id="status-pagamento" required>
+                <option value="Pendente">Pagamento Pendente</option>
+                <option value="Pago">Pago</option>
+                <option value="Atrasado">Atrasado</option>
+            </select>
+            <button onclick="adicionarCliente()">Adicionar Cliente</button>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>Valor</th>
+                    <th>WhatsApp</th>
+                    <th>Data</th>
+                    <th>Status</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody id="clientes-list">
+                <!-- Aqui os clientes serão listados -->
+            </tbody>
+        </table>
+
+        <!-- Formulário de Edição -->
+        <div id="formulario-editar" style="display: none;">
+            <h3>Editar Cliente</h3>
+            <input type="text" id="cliente-editar" placeholder="Nome do Cliente" required>
+            <input type="number" id="valor-editar" placeholder="Valor Total (R$)" required>
+            <input type="text" id="whatsapp-editar" placeholder="Número do WhatsApp" required oninput="formatarWhatsapp()">
+            <input type="date" id="data-editar" required>
+            <select id="status-pagamento-editar" required>
+                <option value="Pendente">Pagamento Pendente</option>
+                <option value="Pago">Pago</option>
+                <option value="Atrasado">Atrasado</option>
+            </select>
+            <button onclick="salvarEdicao()">Salvar Alterações</button>
+            <button onclick="cancelarEdicao()">Cancelar</button>
+        </div>
+    </div>
+
+    <!-- Gráfico -->
+    <div id="grafico">
+        <h2>Gráfico de Receitas</h2>
+        <canvas id="graficoReceitas"></canvas>
+    </div>
+</div>
+
+<footer>
+    <p>&copy; 2026 Controle IPTV - Todos os direitos reservados</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    let grafico; // Variável para armazenar o gráfico
+
+    // Função para gerar gráfico
+    function exibirGrafico() {
+        document.getElementById('grafico').style.display = 'block';
+        document.getElementById('clientes').style.display = 'none';
+
+        // Inicializa o gráfico com dados vazios
+        const ctx = document.getElementById('graficoReceitas').getContext('2d');
+        grafico = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai'],
+                datasets: [{
+                    label: 'Receitas por Mês',
+                    data: [0, 0, 0, 0, 0],  // Zera o gráfico
+                    backgroundColor: 'rgba(255, 87, 34, 0.6)',
+                    borderColor: 'rgba(255, 87, 34, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            label: function(tooltipItem) {
+                                return `R$ ${tooltipItem.raw}`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // Função para mostrar clientes
+    function mostrarClientes() {
+        document.getElementById('clientes').style.display = 'block';
+        document.getElementById('grafico').style.display = 'none';
+        document.getElementById('formulario-editar').style.display = 'none';
+
+        const clientes = JSON.parse(localStorage.getItem('clientes')) || [];
+        const listaClientes = document.getElementById('clientes-list');
+        listaClientes.innerHTML = '';
+
+        clientes.forEach(cliente => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${cliente.nome}</td>
+                <td>R$ ${cliente.valor}</td>
+                <td>${cliente.whatsapp}</td>
+                <td>${cliente.data}</td>
+                <td>${cliente.status}</td>
+                <td>
+                    <button class="edit-btn" onclick="editarCliente(${cliente.id})">Editar</button>
+                    <button class="delete-btn" onclick="excluirCliente(${cliente.id})">Excluir</button>
+                </td>
+            `;
+            listaClientes.appendChild(row);
+        });
+
+        atualizarGrafico(); // Atualiza o gráfico com dados mais recentes
+    }
+
+    // Função para filtrar clientes por status
+    function filtrarClientes() {
+        const statusFiltro = document.getElementById('status-filtro').value;
+        const clientes = JSON.parse(localStorage.getItem('clientes')) || [];
+
+        const clientesFiltrados = clientes.filter(cliente => {
+            return statusFiltro ? cliente.status === statusFiltro : true;
+        });
+
+        const listaClientes = document.getElementById('clientes-list');
+        listaClientes.innerHTML = '';
+
+        clientesFiltrados.forEach(cliente => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${cliente.nome}</td>
+                <td>R$ ${cliente.valor}</td>
+                <td>${cliente.whatsapp}</td>
+                <td>${cliente.data}</td>
+                <td>${cliente.status}</td>
+                <td>
+                    <button class="edit-btn" onclick="editarCliente(${cliente.id})">Editar</button>
+                    <button class="delete-btn" onclick="excluirCliente(${cliente.id})">Excluir</button>
+                </td>
+            `;
+            listaClientes.appendChild(row);
+        });
+    }
+
+    // Função para excluir cliente
+    function excluirCliente(id) {
+        let clientes = JSON.parse(localStorage.getItem('clientes')) || [];
+        clientes = clientes.filter(cliente => cliente.id !== id);
+        localStorage.setItem('clientes', JSON.stringify(clientes));
+        mostrarClientes();  // Recarrega a lista de clientes
+    }
+
+    // Função para editar cliente
+    function editarCliente(id) {
+        const clientes = JSON.parse(localStorage.getItem('clientes')) || [];
+        const cliente = clientes.find(cliente => cliente.id === id);
+
+        document.getElementById('cliente-editar').value = cliente.nome;
+        document.getElementById('valor-editar').value = cliente.valor;
+        document.getElementById('whatsapp-editar').value = cliente.whatsapp;
+        document.getElementById('data-editar').value = cliente.data;
+        document.getElementById('status-pagamento-editar').value = cliente.status;
+
+        // Armazenar o id do cliente para edição
+        document.getElementById('formulario-editar').setAttribute('data-id', id);
+        document.getElementById('formulario-editar').style.display = 'block';
+    }
+
+    // Função para salvar a edição
+    function salvarEdicao() {
+        const id = document.getElementById('formulario-editar').getAttribute('data-id');
+        const nome = document.getElementById('cliente-editar').value;
+        const valor = document.getElementById('valor-editar').value;
+        const whatsapp = document.getElementById('whatsapp-editar').value;
+        const data = document.getElementById('data-editar').value;
+        const status = document.getElementById('status-pagamento-editar').value;
+
+        let clientes = JSON.parse(localStorage.getItem('clientes')) || [];
+        const clienteIndex = clientes.findIndex(cliente => cliente.id === parseInt(id));
+
+        if (clienteIndex > -1) {
+            clientes[clienteIndex] = { id: parseInt(id), nome, valor: parseFloat(valor), whatsapp, data, status };
+            localStorage.setItem('clientes', JSON.stringify(clientes));
+            mostrarClientes(); // Atualiza a lista
+        }
+    }
+
+    // Função para cancelar a edição
+    function cancelarEdicao() {
+        document.getElementById('formulario-editar').style.display = 'none';
+    }
+
+    // Função para adicionar cliente ao localStorage
+    function adicionarCliente() {
+        const nome = document.getElementById('cliente').value;
+        const valor = document.getElementById('valor').value;
+        const whatsapp = document.getElementById('whatsapp').value;
+        const data = document.getElementById('data').value;
+        const status = document.getElementById('status-pagamento').value;
+
+        if (!whatsapp.match(/^\(\d{2}\) \d{5}-\d{4}$/)) {
+            alert("Por favor, insira um número de WhatsApp válido!");
+            return;
+        }
+
+        if (nome && valor && whatsapp && data) {
+            let clientes = JSON.parse(localStorage.getItem('clientes')) || [];
+            const id = clientes.length ? clientes[clientes.length - 1].id + 1 : 1;
+            clientes.push({ id, nome, valor: parseFloat(valor), whatsapp, data, status });
+            localStorage.setItem('clientes', JSON.stringify(clientes));
+
+            // Limpa os campos do formulário
+            document.getElementById('cliente').value = '';
+            document.getElementById('valor').value = '';
+            document.getElementById('whatsapp').value = '';
+            document.getElementById('data').value = '';
+            document.getElementById('status-pagamento').value = 'Pendente';
+
+            mostrarClientes();
+        } else {
+            alert("Por favor, preencha todos os campos!");
+        }
+    }
+
+    // Função para formatar o WhatsApp automaticamente
+    function formatarWhatsapp() {
+        const whatsapp = document.getElementById('whatsapp');
+        let numero = whatsapp.value.replace(/\D/g, ''); // Remove caracteres não numéricos
+        if (numero.length > 2) {
+            numero = `(${numero.slice(0, 2)}) ${numero.slice(2, 7)}-${numero.slice(7, 11)}`;
+        }
+        whatsapp.value = numero;
+    }
+
+    // Função para atualizar o gráfico automaticamente
+    function atualizarGrafico() {
+        const clientes = JSON.parse(localStorage.getItem('clientes')) || [];
+        
+        // Filtra apenas os clientes com o status "Pago"
+        const clientesPagos = clientes.filter(cliente => cliente.status === "Pago");
+        
+        const receitasPorMes = [0, 0, 0, 0, 0]; // Inicializa um array com zeros
+
+        // Calcula as receitas para os últimos 5 meses
+        clientesPagos.forEach(cliente => {
+            let dataVencimento = new Date(cliente.data);
+            const mes = dataVencimento.getMonth();
+            if (mes >= 0 && mes <= 4) {
+                receitasPorMes[mes] += cliente.valor;
+            }
+        });
+
+        const ctx = document.getElementById('graficoReceitas').getContext('2d');
+        grafico.data.datasets[0].data = receitasPorMes;  // Atualiza os dados do gráfico
+        grafico.update();  // Redesenha o gráfico
+    }
+
+    // Carregar clientes ao abrir a página
+    window.onload = mostrarClientes;
+</script>
+
+</body>
+</html>
